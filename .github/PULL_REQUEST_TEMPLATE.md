@@ -28,7 +28,7 @@ Closes #<!-- issue number -->
 - [ ] `dart analyze` - 0 issues
 - [ ] `dart test` - all tests pass
 - [ ] `dart pub publish --dry-run` - no warnings
-- [ ] `pubspec.yaml` version bumped (required to merge)
+- [ ] `pubspec.yaml` version bumped, if the change reaches users of the package (the check `version bumped` tells you)
 - [ ] `CHANGELOG.md` has an entry for that version (pub.dev rejects a publish without one)
 - [ ] Docs updated where applicable (README, dartdoc comments)
 - [ ] Signing, auth token or URL behaviour changed? Golden vectors updated and re-derived from Cloudinary's algorithm

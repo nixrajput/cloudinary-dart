@@ -1,6 +1,6 @@
 # AI Agent Guidelines
 
-Last updated: 2026-12-26
+Last updated: 2026-12-27
 
 ---
 
@@ -42,7 +42,7 @@ Every model extends `CloudinaryModel` and exposes `raw`. Parsing is total: a mis
 
 ### The checks
 
-`dart format --output=none --set-exit-if-changed .`, `dart analyze`, `dart test`, `(cd example && flutter test)`, `dart pub publish --dry-run`. CI's `build` job runs the first four, plus the tests again in a browser (`dart test -p chrome`, then with `-c dart2wasm`) and a 100% coverage gate (`scripts/coverage.sh 100`). The `floor` job repeats analyze and test on Dart 3.13.0, the SDK floor. Tests that read repository files are `@TestOn('vm')`. A test that builds a signing client passes `allowSecretOnWeb: true`, or it throws in the browser runs. `.githooks/pre-push` runs them too (`git config core.hooksPath .githooks`). On every PR to `master`, `example.yml` builds the example app for Android, iOS, macOS, Windows, Linux and web (JS and Wasm). The example's native icons come from `example/assets/icon` via `cd example && dart run flutter_launcher_icons`.
+`dart format --output=none --set-exit-if-changed .`, `dart analyze`, `dart test`, `(cd example && flutter test)`, `dart pub publish --dry-run`. CI's `build` job runs the first four, plus the tests again in a browser (`dart test -p chrome`, then with `-c dart2wasm`) and a 100% coverage gate (`scripts/coverage.sh 100`). The `floor` job repeats analyze and test on Dart 3.13.0, the SDK floor. Tests that read repository files are `@TestOn('vm')`. A test that builds a signing client passes `allowSecretOnWeb: true`, or it throws in the browser runs. `.githooks/pre-push` runs them too (`git config core.hooksPath .githooks`). On every PR to `master`, `example.yml` builds the example app for Android, iOS, macOS, Windows, Linux and web (JS and Wasm). If the same files already passed, the PR skips these builds. A push to `master` never skips them. The job `example` is the gate for all seven builds. The example's native icons come from `example/assets/icon` via `cd example && dart run flutter_launcher_icons`.
 
 ### Conventions
 
@@ -64,6 +64,7 @@ Every model extends `CloudinaryModel` and exposes `raw`. Parsing is total: a mis
 - **Admin auth is a header**, never credentials in the URL.
 - Transformations serialize in short-key alphabetical order, which is what Cloudinary's own SDKs emit and what the URL signature is computed over.
 - **`.github/workflows/actions.lock` is generated.** If you add, remove or change a `uses:` line, run `gh actions-lock --no-narrow` and commit both files. Without `--no-narrow`, the tool replaces the SHA pins with tags. Without a matching entry, GitHub rejects the workflow. Install the tool with `gh extension install github/gh-actions-lock`. Dependabot updates the lockfile in its own PRs. `.fvmrc` holds the exact Flutter version, and Dependabot does not update it.
+- **`example.yml` has a list of files that cannot change a build.** Every other path counts as code. Add a path to that list only if no example build reads it. `LICENSE` is not on the list, because Flutter puts it into the app. A passed build is remembered until GitHub drops its cache entry. To force a new build on a PR, delete the entry `example-passed-...` with `gh cache delete`.
 
 ---
 
